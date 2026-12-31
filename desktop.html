@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D desktop preview</title>
+<style>body{margin:0;background:#100b08;color:#ecdabd;font:15px system-ui;height:100dvh;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}iframe{border:none;transform-origin:top left;display:block}div{overflow:hidden}p{margin:0 10px}</style>
+<div><iframe title="Desktop journal" src="index.html"></iframe></div>
+<p role="status">Loading 3D…</p>
+<script>
+if(matchMedia('(max-width:760px),(max-aspect-ratio:11/10),(pointer:coarse) and (max-height:550px)').matches)location.replace('index.html')
+const frame=document.querySelector('iframe'),box=frame.parentElement
+function size(){
+const width=Math.min(innerWidth,(innerHeight-80)*1.65),renderWidth=Math.max(1200,width)
+box.style.width=width+'px';box.style.height=width/1.65+'px'
+frame.width=renderWidth;frame.height=renderWidth/1.65;frame.style.transform='scale('+width/renderWidth+')'
+}
+onresize=size;size()
+onmessage=e=>{if(e.source===frame.contentWindow&&typeof e.data==='boolean')document.querySelector('p').textContent=e.data?'Right-drag to look around · Esc to center · Left-drag the lighter or a page corner.':'3D unavailable here. Open desktop.html in Edge or Chrome with WebGL 2.'}
+</script></html>
+

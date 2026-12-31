@@ -1,0 +1,14 @@
+{
+  "name": "field-notes-desktop",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/desktop.js --bundle --minify --loader:.webp=dataurl --outfile=desktop.min.js",
+    "host": "node host.cjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
