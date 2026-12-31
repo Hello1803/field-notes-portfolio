@@ -16,20 +16,23 @@ const root=document.querySelector('#desk'), content=document.querySelector('#spr
 const handle=document.querySelector('#lighter')
 const pi=Math.PI, clamp=T.MathUtils.clamp
 const small=matchMedia('(max-aspect-ratio: 11/10), (max-width: 760px), (pointer: coarse) and (max-height: 550px)')
+// The scaled study iframe has a desktop viewport even on phones.
+const compact=new URLSearchParams(location.search).get('quality')==='mobile'||matchMedia('(pointer: coarse)').matches
+const pageScale=compact?.625:1
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 const image=async url=>{const i=new Image();i.src=url;await i.decode();return i}
 const ctx=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 function texture(c){
  const t=new T.CanvasTexture(c.canvas)
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4
  return t
 }
 async function build(){
  const [paper]=await Promise.all([image(bookURL),document.fonts.ready])
  const photos={}
  await Promise.all(Object.entries({landscape,match,detection,kolam,scores}).map(async ([k,v])=>photos[k]=await image(v)))
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false})
- renderer.shadowMap.enabled=true
+ const renderer=new T.WebGLRenderer({antialias:!compact,alpha:false})
+ renderer.shadowMap.enabled=!compact
  renderer.shadowMap.type=T.PCFShadowMap
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1.65,.1,90)
  cam.position.set(0,-4,26);cam.lookAt(0,0,0)
@@ -58,13 +61,15 @@ async function build(){
  const layers=[0xdbb180,0xb88a57,0xf2d7ae,0xe6c69c].map(c=>standard(c))
  for(const side of [-1,1]){
   for(let i=0;i<12;i++){
-   const slab=box(6.67+Math.sin(i)*.027,8.86+.036*Math.cos(i*7),.027,.012,layers[i%4],side*3.36,0,-.165+i*.024)
+   if(compact&&i!==0&&i!==11)continue
+   const slab=box(6.67+Math.sin(i)*.027,8.86+.036*Math.cos(i*7),compact?.14:.027,.012,layers[i%4],side*3.36,0,compact?(i===0?-.108:.042):-.165+i*.024)
    slab.rotation.z=.002*Math.sin(i*4);slab.castShadow=i===11
   }
  }
  const W=6.67,H=8.8,N=72,M=32
  function sheet(side,context){
-  const c=context||ctx(1200,1584)
+  const c=context||ctx(1200*pageScale,1584*pageScale)
+  c.setTransform(pageScale,0,0,pageScale,0,0)
   c.save()
   if(side>0){c.translate(1200,0);c.scale(-1,1)}
   c.drawImage(paper,193,86,639,770,0,0,1200,1584)
@@ -97,7 +102,7 @@ async function build(){
   return g
  })
  const sheets=flatSheets.map((base,i)=>{
-  const g=new T.PlaneGeometry(W,H,116,124)
+  const g=new T.PlaneGeometry(W,H,compact?72:116,compact?72:124)
   bend(g,i?1:-1,0)
   const page=mesh(g,standard(0xffffff,{map:texture(sheet(i?1:-1)),side:T.DoubleSide}),0,0,0)
   page.castShadow=true
@@ -172,7 +177,7 @@ async function build(){
  part(.049,.13,.055,.02,black,.096,.9,0)
  const wickLight=new T.PointLight(0xffbe69,1.65,2.8,1.8)
  lighter.add(wickLight);wickLight.position.set(.1,1.1,.59)
- const haze=heatHaze(renderer)
+ const haze=compact?null:heatHaze(renderer)
  const flame=new T.Group();lighter.add(flame);flame.position.set(.095,.93,0)
  const flameGeo=new T.LatheGeometry([[0,0],[.075,.06],[.097,.15],[.086,.26],[.048,.43],[0,.63]].map(v=>new T.Vector2(...v)),32)
  const tint=[]
@@ -242,7 +247,7 @@ async function build(){
   }
   c.restore()
   if(long){
-   c.resetTransform();c.font='bold 32px Georgia';c.textAlign='center';c.fillStyle='#532713'
+   c.setTransform(pageScale,0,0,pageScale,0,0);c.font='bold 32px Georgia';c.textAlign='center';c.fillStyle='#532713'
    c.fillText(node.scrollTop+node.clientHeight<node.scrollHeight-2?'Scroll for more ↓':'Scroll up ↑',600,1530)
   }
   return texture(c)
@@ -574,13 +579,13 @@ async function build(){
   const reaching=poseArms(flight,dt,still.matches,now,reach,studyRoom.knobWorld,close)
   renderer.render(scene,cam)
   root.classList.remove('starting')
-  if(flame.visible&&!still.matches)haze(cam,flame,now)
+  if(haze&&flame.visible&&!still.matches)haze(cam,flame,now)
   if(pullStart!==null||lightning>.015||reaching||moving||(flight&&!flight.grab)||room!==on||drag)wake()
-  else if(!still.matches&&!document.hidden){clearTimeout(last);last=setTimeout(wake,room?110:55)}
+  else if(!still.matches&&!document.hidden){clearTimeout(last);last=setTimeout(wake,compact?(room?350:140):(room?110:55))}
  }
  function resize(){
   canvas.hidden=small.matches;if(small.matches){root.classList.remove("starting");handle.hidden=false;flight?.done();root.classList.remove('world');return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/Math.max(1,root.clientWidth*root.clientHeight))))
+  renderer.setPixelRatio(compact?.8:Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/Math.max(1,root.clientWidth*root.clientHeight))))
   renderer.setSize(root.clientWidth,root.clientHeight,false)
   root.classList.add('world');refresh();place()
  }

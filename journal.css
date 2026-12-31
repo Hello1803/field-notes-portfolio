@@ -49,7 +49,12 @@ i:before{content:'';display:block;border-radius:50%;background:white;width:.88em
 dialog{border:1px solid #805637;background:#f1e3cc;color:#261913;padding:28px;width:min(90vw,420px);font-size:18px;max-height:86dvh;box-shadow:0 16px 90px #0009}
 dialog::backdrop{background:#0d0804aa}
 #chapters button{display:block;width:100%;white-space:pre-wrap;text-decoration:none;border-bottom:1px solid #7a302642;padding:.28em 0}
-#close{float:right;text-decoration:none;font-size:32px}
+#chapterIndex{overflow:hidden;padding:0}
+#chapterIndex[open]{display:flex;flex-direction:column}
+.indexHeader{display:flex;align-items:center;justify-content:space-between;flex:none;padding:14px 14px 6px 24px}
+#close{width:48px;height:48px;display:grid;place-items:center;text-decoration:none;font:30px/1 Arial;padding:0;touch-action:manipulation}
+#chapters{overflow-y:auto;overscroll-behavior:contain;padding:0 24px 18px}
+#phone.study-preview::backdrop{backdrop-filter:none;background:#080604}
 @media(max-aspect-ratio:11/10),(max-width:760px),(pointer:coarse) and (max-height:550px){
  #desk{width:100vw;height:100dvh;background-image:url(pad.webp);font-size:min(4.4vw,2.3dvh)}
  #shade,#lamp,#lighter,#fire{display:none}

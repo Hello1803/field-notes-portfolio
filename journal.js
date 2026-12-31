@@ -164,7 +164,7 @@ function switchView(){
   alternate.title=study?'3D study':'Pocket notebook'
   backButton.textContent=study?'← Return to notebook':'← Return to study'
   sizeStudy()
-  alternate.src='index.html#page-'+current
+  alternate.src='index.html'+(study?'?quality=mobile':'')+'#page-'+current
   phoneDialog.showModal()
 }
 $('#pocket').onclick=$('#studyView').onclick=switchView
