@@ -213,3 +213,10 @@ aside{display:none}
 @media (min-width:761px) and (aspect-ratio > 11/10){
  #desk.starting,#desk.world,#desk.starting #fire{background-image:none}
 }
+
+#deskWarning{padding:24px;border-radius:6px;color:#281b12;font:16px/1.5 system-ui,sans-serif}
+#deskTitle{font-size:34px;transform:none}
+#deskNote{margin:14px 0 20px}
+#deskWarning button{display:block;width:100%;min-height:48px;text-align:center;font:600 16px system-ui;text-decoration:none;border-radius:5px}
+#stayInNotes{background:#523328;color:#fff5dd}
+#openDesk{margin-top:8px;border:1px solid #916c53;color:#523328}

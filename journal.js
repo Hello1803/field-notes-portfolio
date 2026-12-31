@@ -167,7 +167,17 @@ function switchView(){
   alternate.src='index.html'+(study?'?quality=mobile':'')+'#page-'+current
   phoneDialog.showModal()
 }
-$('#pocket').onclick=$('#studyView').onclick=switchView
+const deskWarning=$('#deskWarning')
+$('#pocket').onclick=switchView
+$('#studyView').onclick=()=>{
+  if(mobile.matches && /Android/i.test(navigator.userAgent))deskWarning.showModal()
+  else switchView()
+}
+$('#stayInNotes').onclick=()=>deskWarning.close()
+$('#openDesk').onclick=()=>{
+  deskWarning.close()
+  if(mobile.matches)switchView()
+}
 backButton.onclick=()=>phoneDialog.close()
 window.addEventListener('resize',sizeStudy)
 let returnPage
